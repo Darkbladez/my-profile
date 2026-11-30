@@ -1,0 +1,893 @@
+---
+import '../../styles/global.css';
+---
+
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Facturación DGII | Miguel Jiménez</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+
+  <body class="bg-paper text-ink antialiased min-h-screen pt-28 pb-10 px-4 sm:pt-32 sm:pb-12 sm:px-8 flex flex-col">
+    <!-- Barra Superior Dedicada (Sustituto del Navbar) -->
+    <header class="inline-block w-full top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-b border-chalk shadow-2xs mt-3">
+      <div class="max-w-6xl mx-auto px-6 py-3.5 flex flex-wrap items-center justify-between gap-4 mt-6">
+        <div>
+          <div class="flex items-center gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-cobalt"></span>
+            <h1 class="font-serif text-lg sm:text-xl font-bold tracking-tight text-ink">
+              Facturación DGII · Reporte 606
+            </h1>
+          </div>
+          <p class="text-xs sm:text-sm text-ink/70 mt-0.5">
+            Sube la foto de una factura de compra, extrae sus datos fiscales y acumula el listado listo para Excel.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <a
+            href="/tools"
+            class="inline-flex items-center gap-1.5 text-xs font-semibold text-walnut hover:text-cobalt px-3.5 py-2 rounded-lg bg-paper border border-chalk hover:border-cobalt/60 transition-all"
+          >
+            ← Tools Hub
+          </a>
+          <a
+            href="/"
+            class="hidden sm:inline-flex items-center text-xs font-medium text-ink/70 hover:text-cobalt px-3 py-2 rounded-lg transition-colors"
+          >
+            Portafolio
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Tarjeta Marco Principal -->
+    <div class="max-w-6xl mx-auto w-full flex-1 bg-white border border-chalk rounded-4xl overflow-hidden shadow-xs p-6 sm:p-10 flex flex-col gap-10 mt-10">
+      
+      <!-- PASO 1: CONTENEDOR CON TAMAÑO FIJO RESERVADO -->
+      <section aria-labelledby="upload-section-title">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-walnut">
+              Paso 1 · Comprobante
+            </span>
+            <h2 id="upload-section-title" class="font-serif text-xl sm:text-2xl font-bold text-ink">
+              Imagen de la Factura
+            </h2>
+          </div>
+          <span class="text-xs text-ink/60">
+            JPG, PNG, WEBP · Pegar con <kbd class="px-1.5 py-0.5 rounded bg-paper border border-chalk font-mono text-ink">Ctrl + V</kbd>
+          </span>
+        </div>
+
+        <input
+          id="invoice-file-input"
+          type="file"
+          accept="image/*"
+          class="hidden"
+        />
+
+        <!-- Contenedor único con tamaño fijo reservado (h-80 = 320px siempre) -->
+        <div class="h-112 w-full bg-paper border-2 border-dashed border-chalk rounded-3xl p-4 sm:p-5 flex flex-col justify-between overflow-hidden">
+
+          <!-- Estado vacío (ocupa todo el espacio reservado) -->
+          <div
+            id="drop-zone"
+            role="button"
+            tabindex="0"
+            class="w-full h-full hover:bg-cobalt/4 rounded-2xl transition-colors cursor-pointer flex flex-col items-center justify-center text-center p-4"
+          >
+            <div class="w-12 h-12 rounded-2xl bg-white border border-chalk flex items-center justify-center text-cobalt shadow-2xs mb-3">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+            </div>
+
+            <p class="font-serif text-base sm:text-lg font-bold text-ink">
+              Arrastra la foto de tu factura aquí
+            </p>
+            <p class="text-xs sm:text-sm text-ink/65 mt-1 max-w-md">
+              Haz clic para seleccionarla o pega una captura directamente.
+            </p>
+
+            <span class="mt-4 inline-flex items-center gap-2 bg-cobalt text-white text-xs font-semibold px-4 py-2 rounded-xl shadow-2xs">
+              Seleccionar Imagen
+            </span>
+          </div>
+
+          <!-- Estado con imagen cargada (ocupa exactamente los mismos 320px) -->
+          <div
+            id="preview-container"
+            class="hidden w-full h-full flex-col justify-between gap-2.5"
+          >
+            <!-- Barra superior -->
+            <div class="shrink-0 flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-chalk/70">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2 h-2 rounded-full bg-cobalt shrink-0"></span>
+                <span id="file-name-label" class="text-xs sm:text-sm font-semibold text-ink truncate">
+                  factura.jpg
+                </span>
+                <span id="file-size-label" class="text-xs font-mono text-ink/60 shrink-0">
+                  (0 KB)
+                </span>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <button
+                  id="rotate-btn"
+                  type="button"
+                  class="px-2.5 py-1 rounded-lg bg-white border border-chalk text-xs font-semibold text-ink/80 hover:text-cobalt hover:border-cobalt/50 transition-all cursor-pointer"
+                >
+                  ↻ Rotar 90°
+                </button>
+                <button
+                  id="change-img-btn"
+                  type="button"
+                  class="px-2.5 py-1 rounded-lg bg-white border border-chalk text-xs font-semibold text-ink/80 hover:text-cobalt hover:border-cobalt/50 transition-all cursor-pointer"
+                >
+                  Cambiar foto
+                </button>
+                <button
+                  id="remove-img-btn"
+                  type="button"
+                  class="px-2.5 py-1 rounded-lg bg-white border border-chalk text-xs font-semibold text-walnut hover:border-walnut transition-all cursor-pointer"
+                >
+                  Quitar
+                </button>
+              </div>
+            </div>
+
+            <!-- Marco fijo interior (h-48 = 192px) donde toda imagen entra al mismo tamaño -->
+            <div class="h-48 w-full bg-white border border-chalk/80 rounded-2xl p-2 flex items-center justify-center overflow-hidden">
+              <img
+                id="invoice-preview-img"
+                src=""
+                alt="Vista previa de la factura"
+                class="w-full h-full object-contain transition-transform duration-200 select-none"
+              />
+            </div>
+
+            <!-- Botón de acción -->
+            <div class="shrink-0 flex items-center justify-end">
+              <button
+                id="extract-ai-btn"
+                type="button"
+                class="bg-cobalt hover:bg-cobalt/90 text-white text-xs font-semibold px-4 py-2 rounded-xl transition-all shadow-xs cursor-pointer"
+              >
+                Extraer datos con IA →
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- PASO 2: CAMPOS EXACTOS DE TU PLANTILLA -->
+      <section aria-labelledby="fields-section-title" class="pt-8 border-t border-chalk/70">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-walnut">
+              Paso 2 · Verificación
+            </span>
+            <h2 id="fields-section-title" class="font-serif text-xl sm:text-2xl font-bold text-ink">
+              Datos de la Factura
+            </h2>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button
+              id="clear-fields-btn"
+              type="button"
+              class="px-3.5 py-2 rounded-xl bg-paper border border-chalk text-xs font-semibold text-ink/75 hover:text-walnut hover:border-walnut/50 transition-all cursor-pointer"
+            >
+              Limpiar
+            </button>
+            <button
+              id="copy-single-btn"
+              type="button"
+              class="px-3.5 py-2 rounded-xl bg-white border border-chalk text-xs font-semibold text-ink/80 hover:text-cobalt hover:border-cobalt/50 transition-all cursor-pointer"
+            >
+              Copiar esta fila
+            </button>
+            <button
+              id="add-to-list-btn"
+              type="button"
+              class="px-4 py-2 rounded-xl bg-cobalt hover:bg-cobalt/90 text-white text-xs font-semibold transition-all shadow-2xs cursor-pointer"
+            >
+              + Agregar al listado
+            </button>
+          </div>
+        </div>
+
+        <form id="dgii-606-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- 1. FECHA -->
+          <div>
+            <label for="f-fecha" class="block text-xs font-semibold text-ink/80 mb-1.5">
+              FECHA
+            </label>
+            <input
+              id="f-fecha"
+              type="date"
+              class="w-full px-3.5 py-2.5 text-sm font-mono bg-paper border border-chalk rounded-xl text-ink focus:outline-none focus:border-cobalt"
+            />
+          </div>
+
+          <!-- 2. RNC -->
+          <div>
+            <label for="f-rnc" class="block text-xs font-semibold text-ink/80 mb-1.5">
+              RNC
+            </label>
+            <input
+              id="f-rnc"
+              type="text"
+              placeholder="Ej. 101000000"
+              class="w-full px-3.5 py-2.5 text-sm font-mono bg-paper border border-chalk rounded-xl text-ink focus:outline-none focus:border-cobalt"
+            />
+          </div>
+
+          <!-- 3. PROVEEDOR -->
+          <div class="sm:col-span-2">
+            <label for="f-proveedor" class="block text-xs font-semibold text-ink/80 mb-1.5">
+              PROVEEDOR
+            </label>
+            <input
+              id="f-proveedor"
+              type="text"
+              placeholder="Nombre o razón social del proveedor"
+              class="w-full px-3.5 py-2.5 text-sm bg-paper border border-chalk rounded-xl text-ink focus:outline-none focus:border-cobalt"
+            />
+          </div>
+
+          <!-- 4. NCF -->
+          <div>
+            <label for="f-ncf" class="block text-xs font-semibold text-ink/80 mb-1.5">
+              NCF
+            </label>
+            <input
+              id="f-ncf"
+              type="text"
+              placeholder="Ej. B0100000142"
+              class="w-full px-3.5 py-2.5 text-sm font-mono uppercase bg-paper border border-chalk rounded-xl text-ink focus:outline-none focus:border-cobalt"
+            />
+          </div>
+
+          <!-- 5. MONTO EXENTO -->
+          <div>
+            <label for="f-exento" class="block text-xs font-semibold text-ink/80 mb-1.5">
+              MONTO EXENTO
+            </label>
+            <input
+              id="f-exento"
+              type="number"
+              step="0.01"
+              placeholder="0.00"
+              class="w-full px-3.5 py-2.5 text-sm font-mono bg-paper border border-chalk rounded-xl text-ink focus:outline-none focus:border-cobalt"
+            />
+          </div>
+
+          <!-- 6. MONTO GRABADO -->
+          <div>
+            <label for="f-grabado" class="block text-xs font-semibold text-ink/80 mb-1.5">
+              MONTO GRABADO
+            </label>
+            <input
+              id="f-grabado"
+              type="number"
+              step="0.01"
+              placeholder="0.00"
+              class="w-full px-3.5 py-2.5 text-sm font-mono bg-paper border border-chalk rounded-xl text-ink focus:outline-none focus:border-cobalt"
+            />
+          </div>
+
+          <!-- 7. ITBIS -->
+          <div>
+            <label for="f-itbis" class="block text-xs font-semibold text-ink/80 mb-1.5">
+              ITBIS
+            </label>
+            <input
+              id="f-itbis"
+              type="number"
+              step="0.01"
+              placeholder="0.00"
+              class="w-full px-3.5 py-2.5 text-sm font-mono bg-paper border border-chalk rounded-xl text-ink focus:outline-none focus:border-cobalt"
+            />
+          </div>
+
+          <!-- 8. VALOR (Total con todo + ITBIS + 10%) -->
+          <div>
+            <label for="f-valor" class="block text-xs font-semibold text-cobalt mb-1.5">
+              VALOR (Total con todo)
+            </label>
+            <input
+              id="f-valor"
+              type="number"
+              step="0.01"
+              placeholder="0.00"
+              class="w-full px-3.5 py-2.5 text-sm font-mono font-bold bg-cobalt/6 border border-cobalt/30 rounded-xl text-cobalt focus:outline-none focus:border-cobalt"
+            />
+          </div>
+
+          <!-- 9. MONTO A (Exento + Grabado sin ITBIS) -->
+          <div>
+            <label for="f-monto-a" class="block text-xs font-semibold text-walnut mb-1.5">
+              MONTO A (Exento + Grabado)
+            </label>
+            <input
+              id="f-monto-a"
+              type="number"
+              step="0.01"
+              placeholder="0.00"
+              class="w-full px-3.5 py-2.5 text-sm font-mono font-semibold bg-walnut/6 border border-walnut/25 rounded-xl text-walnut focus:outline-none focus:border-walnut"
+            />
+          </div>
+
+          <!-- 10. 10.00% -->
+          <div>
+            <label for="f-propina" class="block text-xs font-semibold text-ink/80 mb-1.5">
+              10.00% (Propina Legal)
+            </label>
+            <input
+              id="f-propina"
+              type="number"
+              step="0.01"
+              placeholder="0.00"
+              class="w-full px-3.5 py-2.5 text-sm font-mono bg-paper border border-chalk rounded-xl text-ink focus:outline-none focus:border-cobalt"
+            />
+          </div>
+
+          <!-- 11. FORMA DE PAGO -->
+          <div>
+            <label for="f-pago" class="block text-xs font-semibold text-ink/80 mb-1.5">
+              FORMA DE PAGO
+            </label>
+            <select
+              id="f-pago"
+              class="w-full px-3.5 py-2.5 text-sm bg-paper border border-chalk rounded-xl text-ink focus:outline-none focus:border-cobalt"
+            >
+              <option value="01 - Efectivo">01 - Efectivo</option>
+              <option value="02 - Cheques / Transferencias" selected>02 - Cheques / Transferencias</option>
+              <option value="03 - Tarjeta Crédito / Débito">03 - Tarjeta Crédito / Débito</option>
+              <option value="04 - Compra a Crédito">04 - Compra a Crédito</option>
+              <option value="05 - Permuta">05 - Permuta</option>
+              <option value="06 - Nota de Crédito">06 - Nota de Crédito</option>
+              <option value="07 - Mixto">07 - Mixto</option>
+            </select>
+          </div>
+        </form>
+      </section>
+
+      <!-- PASO 3: LISTADO ACUMULADO PARA EXCEL -->
+      <section aria-labelledby="list-section-title" class="pt-8 border-t border-chalk/70">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-walnut">
+              Paso 3 · Exportación
+            </span>
+            <div class="flex items-center gap-2.5">
+              <h2 id="list-section-title" class="font-serif text-xl sm:text-2xl font-bold text-ink">
+                Facturas Registradas
+              </h2>
+              <span
+                id="invoices-count-badge"
+                class="px-2.5 py-0.5 rounded-full bg-paper border border-chalk text-xs font-mono font-bold text-cobalt"
+              >
+                0
+              </span>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button
+              id="clear-list-btn"
+              type="button"
+              class="px-3.5 py-2 rounded-xl bg-paper border border-chalk text-xs font-semibold text-ink/70 hover:text-walnut hover:border-walnut/50 transition-all cursor-pointer"
+            >
+              Vaciar listado
+            </button>
+            <button
+              id="copy-all-btn"
+              type="button"
+              class="px-4 py-2 rounded-xl bg-walnut hover:bg-walnut/90 text-white text-xs font-semibold transition-all shadow-2xs cursor-pointer"
+            >
+              Copiar tabla completa para Excel
+            </button>
+          </div>
+        </div>
+
+        <!-- Tabla horizontal responsiva con las 11 columnas exactas -->
+        <div class="bg-paper border border-chalk rounded-2xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-white border-b border-chalk text-ink/75 font-semibold uppercase tracking-wider">
+                  <th class="py-3 px-3 whitespace-nowrap">FECHA</th>
+                  <th class="py-3 px-3 whitespace-nowrap">RNC</th>
+                  <th class="py-3 px-3 whitespace-nowrap">PROVEEDOR</th>
+                  <th class="py-3 px-3 whitespace-nowrap">NCF</th>
+                  <th class="py-3 px-3 whitespace-nowrap text-right">MONTO EXENTO</th>
+                  <th class="py-3 px-3 whitespace-nowrap text-right">MONTO GRABADO</th>
+                  <th class="py-3 px-3 whitespace-nowrap text-right">ITBIS</th>
+                  <th class="py-3 px-3 whitespace-nowrap text-right text-cobalt">VALOR</th>
+                  <th class="py-3 px-3 whitespace-nowrap text-right text-walnut">MONTO A</th>
+                  <th class="py-3 px-3 whitespace-nowrap text-right">10.00%</th>
+                  <th class="py-3 px-3 whitespace-nowrap">FORMA DE PAGO</th>
+                  <th class="py-3 px-3 text-center">Acción</th>
+                </tr>
+              </thead>
+              <tbody id="invoices-table-body" class="divide-y divide-chalk/60 bg-white">
+                <!-- Filas dinámicas -->
+              </tbody>
+              <tfoot id="invoices-table-foot" class="hidden bg-paper border-t border-chalk font-mono font-bold text-ink">
+                <tr>
+                  <td colspan="4" class="py-3 px-3 font-sans text-xs uppercase tracking-wider text-ink/70">
+                    Totales Acumulados
+                  </td>
+                  <td id="sum-exento" class="py-3 px-3 text-right">0.00</td>
+                  <td id="sum-grabado" class="py-3 px-3 text-right">0.00</td>
+                  <td id="sum-itbis" class="py-3 px-3 text-right">0.00</td>
+                  <td id="sum-valor" class="py-3 px-3 text-right text-cobalt">0.00</td>
+                  <td id="sum-monto-a" class="py-3 px-3 text-right text-walnut">0.00</td>
+                  <td id="sum-propina" class="py-3 px-3 text-right">0.00</td>
+                  <td colspan="2"></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <!-- Estado vacío -->
+          <div id="empty-list-state" class="py-10 px-4 text-center bg-white">
+            <p class="text-sm font-medium text-ink/70">
+              Aún no has agregado facturas al listado.
+            </p>
+            <p class="text-xs text-ink/55 mt-1">
+              Verifica los datos arriba y presiona <strong>"+ Agregar al listado"</strong> para ir armando tu hoja de reporte.
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Modal Pantalla Completa para Zoom de Factura -->
+    <div
+      id="zoom-modal"
+      class="hidden fixed inset-0 z-50 bg-ink/85 backdrop-blur-xs p-4 sm:p-8 items-center justify-center"
+    >
+      <button
+        id="close-zoom-btn"
+        type="button"
+        class="fixed top-5 right-5 px-4 py-2 rounded-xl bg-white text-ink text-xs font-bold shadow-md hover:text-cobalt cursor-pointer"
+      >
+        Cerrar ✕
+      </button>
+      <img
+        id="zoom-modal-img"
+        src=""
+        alt="Factura ampliada"
+        class="max-w-full max-h-full object-contain rounded-2xl shadow-lg"
+      />
+    </div>
+
+    <script>
+      interface InvoiceRow {
+        id: string;
+        fechaRaw: string;
+        fecha: string;
+        rnc: string;
+        proveedor: string;
+        ncf: string;
+        exento: string;
+        grabado: string;
+        itbis: string;
+        valor: string;
+        montoA: string;
+        propina: string;
+        pago: string;
+      }
+
+      const STORAGE_KEY = 'dgii_606_invoices_v1';
+
+      // Referencias de imagen
+      const fileInput = document.getElementById('invoice-file-input') as HTMLInputElement | null;
+      const dropZone = document.getElementById('drop-zone');
+      const previewContainer = document.getElementById('preview-container');
+      const previewImg = document.getElementById('invoice-preview-img') as HTMLImageElement | null;
+      const fileNameLabel = document.getElementById('file-name-label');
+      const fileSizeLabel = document.getElementById('file-size-label');
+      const rotateBtn = document.getElementById('rotate-btn');
+      const changeImgBtn = document.getElementById('change-img-btn');
+      const removeImgBtn = document.getElementById('remove-img-btn');
+      const extractAiBtn = document.getElementById('extract-ai-btn');
+      const zoomModal = document.getElementById('zoom-modal');
+      const zoomModalImg = document.getElementById('zoom-modal-img') as HTMLImageElement | null;
+      const closeZoomBtn = document.getElementById('close-zoom-btn');
+
+      // Referencias de campos
+      const form = document.getElementById('dgii-606-form') as HTMLFormElement | null;
+      const fechaInput = document.getElementById('f-fecha') as HTMLInputElement | null;
+      const rncInput = document.getElementById('f-rnc') as HTMLInputElement | null;
+      const proveedorInput = document.getElementById('f-proveedor') as HTMLInputElement | null;
+      const ncfInput = document.getElementById('f-ncf') as HTMLInputElement | null;
+      const exentoInput = document.getElementById('f-exento') as HTMLInputElement | null;
+      const grabadoInput = document.getElementById('f-grabado') as HTMLInputElement | null;
+      const itbisInput = document.getElementById('f-itbis') as HTMLInputElement | null;
+      const valorInput = document.getElementById('f-valor') as HTMLInputElement | null;
+      const montoAInput = document.getElementById('f-monto-a') as HTMLInputElement | null;
+      const propinaInput = document.getElementById('f-propina') as HTMLInputElement | null;
+      const pagoSelect = document.getElementById('f-pago') as HTMLSelectElement | null;
+
+      // Referencias de listado
+      const tableBody = document.getElementById('invoices-table-body');
+      const tableFoot = document.getElementById('invoices-table-foot');
+      const emptyState = document.getElementById('empty-list-state');
+      const countBadge = document.getElementById('invoices-count-badge');
+
+      let currentObjectUrl: string | null = null;
+      let currentRotation = 0;
+      let invoices: InvoiceRow[] = [];
+
+      // Cargar historial guardado en el navegador
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) invoices = JSON.parse(saved);
+      } catch {
+        invoices = [];
+      }
+
+      function saveInvoices() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(invoices));
+        } catch {
+          // Ignorar si almacenamiento está lleno
+        }
+      }
+
+      function formatBytes(bytes: number): string {
+        if (bytes < 1024) return `${bytes} B`;
+        if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+        return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+      }
+
+      function loadImageFile(file: File) {
+        if (!file.type.startsWith('image/')) return;
+        if (currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
+
+        currentObjectUrl = URL.createObjectURL(file);
+        currentRotation = 0;
+
+        if (previewImg) {
+          previewImg.src = currentObjectUrl;
+          previewImg.style.transform = 'rotate(0deg)';
+        }
+        if (zoomModalImg) zoomModalImg.src = currentObjectUrl;
+        if (fileNameLabel) fileNameLabel.textContent = file.name;
+        if (fileSizeLabel) fileSizeLabel.textContent = `(${formatBytes(file.size)})`;
+
+        dropZone?.classList.add('hidden');
+        previewContainer?.classList.remove('hidden');
+        previewContainer?.classList.add('flex');
+      }
+
+      function clearImage() {
+        if (currentObjectUrl) {
+          URL.revokeObjectURL(currentObjectUrl);
+          currentObjectUrl = null;
+        }
+        if (fileInput) fileInput.value = '';
+        if (previewImg) previewImg.src = '';
+
+        previewContainer?.classList.add('hidden');
+        previewContainer?.classList.remove('flex');
+        dropZone?.classList.remove('hidden');
+      }
+
+      // Eventos de imagen
+      dropZone?.addEventListener('click', () => fileInput?.click());
+      changeImgBtn?.addEventListener('click', () => fileInput?.click());
+      removeImgBtn?.addEventListener('click', clearImage);
+
+      fileInput?.addEventListener('change', () => {
+        const file = fileInput.files?.[0];
+        if (file) loadImageFile(file);
+      });
+
+      dropZone?.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.classList.add('border-cobalt', 'bg-cobalt/8');
+      });
+
+      dropZone?.addEventListener('dragleave', () => {
+        dropZone.classList.remove('border-cobalt', 'bg-cobalt/8');
+      });
+
+      dropZone?.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('border-cobalt', 'bg-cobalt/8');
+        const file = e.dataTransfer?.files?.[0];
+        if (file) loadImageFile(file);
+      });
+
+      window.addEventListener('paste', (e: ClipboardEvent) => {
+        const items = e.clipboardData?.items;
+        if (!items) return;
+        for (const item of items) {
+          if (item.type.startsWith('image/')) {
+            const file = item.getAsFile();
+            if (file) loadImageFile(file);
+            break;
+          }
+        }
+      });
+
+      rotateBtn?.addEventListener('click', () => {
+  currentRotation = (currentRotation + 90) % 360;
+  if (previewImg) {
+    previewImg.style.transform = `rotate(${currentRotation}deg)`;
+    if (currentRotation % 180 !== 0) {
+      previewImg.classList.replace('max-w-full', 'max-w-32');
+    } else {
+      previewImg.classList.replace('max-w-32', 'max-w-full');
+    }
+  }
+});
+
+      previewImg?.addEventListener('click', () => {
+        zoomModal?.classList.remove('hidden');
+        zoomModal?.classList.add('flex');
+      });
+
+      closeZoomBtn?.addEventListener('click', () => {
+        zoomModal?.classList.add('hidden');
+        zoomModal?.classList.remove('flex');
+      });
+
+      zoomModal?.addEventListener('click', (e) => {
+        if (e.target === zoomModal) {
+          zoomModal.classList.add('hidden');
+          zoomModal.classList.remove('flex');
+        }
+      });
+
+      // Cálculo automático:
+      // MONTO A = MONTO EXENTO + MONTO GRABADO (sin ITBIS)
+      // VALOR = MONTO EXENTO + MONTO GRABADO + ITBIS + 10.00%
+      function recalculateTotals() {
+        const exento = parseFloat(exentoInput?.value || '0') || 0;
+        const grabado = parseFloat(grabadoInput?.value || '0') || 0;
+        const itbis = parseFloat(itbisInput?.value || '0') || 0;
+        const propina = parseFloat(propinaInput?.value || '0') || 0;
+
+        const montoA = exento + grabado;
+        const valor = montoA + itbis + propina;
+
+        if (montoAInput) montoAInput.value = montoA.toFixed(2);
+        if (valorInput) valorInput.value = valor.toFixed(2);
+      }
+
+      [exentoInput, grabadoInput, itbisInput, propinaInput].forEach((el) => {
+        el?.addEventListener('input', recalculateTotals);
+      });
+
+      function formatDateDisplay(isoDate: string): string {
+        if (!isoDate) return '';
+        const parts = isoDate.split('-');
+        if (parts.length === 3) return `${parts[2]}/${parts[1]}/${parts[0]}`;
+        return isoDate;
+      }
+
+      function cleanAmount(val: string | undefined): string {
+        const num = parseFloat((val || '0').replace(/,/g, '')) || 0;
+        return num.toFixed(2);
+      }
+
+      // Capturar datos limpios en una sola línea sin guiones ni comas
+      function readFormRow(): InvoiceRow {
+        const fechaRaw = fechaInput?.value || '';
+        return {
+          id: crypto.randomUUID(),
+          fechaRaw,
+          fecha: formatDateDisplay(fechaRaw),
+          rnc: (rncInput?.value || '').replace(/[^0-9]/g, ''),
+          proveedor: (proveedorInput?.value || '').replace(/[\r\n\t]+/g, ' ').trim(),
+          ncf: (ncfInput?.value || '').replace(/[^a-zA-Z0-9]/g, '').toUpperCase(),
+          exento: cleanAmount(exentoInput?.value),
+          grabado: cleanAmount(grabadoInput?.value),
+          itbis: cleanAmount(itbisInput?.value),
+          valor: cleanAmount(valorInput?.value),
+          montoA: cleanAmount(montoAInput?.value),
+          propina: cleanAmount(propinaInput?.value),
+          pago: (pagoSelect?.value || '').replace(/[\r\n\t]+/g, ' ').trim(),
+        };
+      }
+
+      function rowToTSV(row: InvoiceRow): string {
+        return [
+          row.fecha,
+          row.rnc,
+          row.proveedor,
+          row.ncf,
+          row.exento,
+          row.grabado,
+          row.itbis,
+          row.valor,
+          row.montoA,
+          row.propina,
+          row.pago,
+        ].join('\t');
+      }
+
+      function renderTable() {
+        if (!tableBody) return;
+        tableBody.innerHTML = '';
+
+        if (countBadge) countBadge.textContent = String(invoices.length);
+
+        if (invoices.length === 0) {
+          emptyState?.classList.remove('hidden');
+          tableFoot?.classList.add('hidden');
+          return;
+        }
+
+        emptyState?.classList.add('hidden');
+        tableFoot?.classList.remove('hidden');
+
+        let sumExento = 0;
+        let sumGrabado = 0;
+        let sumItbis = 0;
+        let sumValor = 0;
+        let sumMontoA = 0;
+        let sumPropina = 0;
+
+        invoices.forEach((row) => {
+          sumExento += parseFloat(row.exento) || 0;
+          sumGrabado += parseFloat(row.grabado) || 0;
+          sumItbis += parseFloat(row.itbis) || 0;
+          sumValor += parseFloat(row.valor) || 0;
+          sumMontoA += parseFloat(row.montoA) || 0;
+          sumPropina += parseFloat(row.propina) || 0;
+
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-paper/70 transition-colors';
+          tr.innerHTML = `
+            <td class="py-2.5 px-3 font-mono whitespace-nowrap">${row.fecha || '—'}</td>
+            <td class="py-2.5 px-3 font-mono whitespace-nowrap">${row.rnc || '—'}</td>
+            <td class="py-2.5 px-3 max-w-52 truncate" title="${row.proveedor}">${row.proveedor || '—'}</td>
+            <td class="py-2.5 px-3 font-mono whitespace-nowrap">${row.ncf || '—'}</td>
+            <td class="py-2.5 px-3 font-mono text-right whitespace-nowrap">${row.exento}</td>
+            <td class="py-2.5 px-3 font-mono text-right whitespace-nowrap">${row.grabado}</td>
+            <td class="py-2.5 px-3 font-mono text-right whitespace-nowrap">${row.itbis}</td>
+            <td class="py-2.5 px-3 font-mono font-bold text-cobalt text-right whitespace-nowrap">${row.valor}</td>
+            <td class="py-2.5 px-3 font-mono font-semibold text-walnut text-right whitespace-nowrap">${row.montoA}</td>
+            <td class="py-2.5 px-3 font-mono text-right whitespace-nowrap">${row.propina}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap">${row.pago}</td>
+            <td class="py-2.5 px-3 text-center whitespace-nowrap">
+              <button
+                type="button"
+                data-action="edit"
+                data-id="${row.id}"
+                title="Cargar en formulario"
+                class="text-cobalt hover:underline font-semibold mr-2 cursor-pointer"
+              >
+                Editar
+              </button>
+              <button
+                type="button"
+                data-action="delete"
+                data-id="${row.id}"
+                title="Eliminar fila"
+                class="text-walnut hover:underline font-semibold cursor-pointer"
+              >
+                ✕
+              </button>
+            </td>
+          `;
+          tableBody.appendChild(tr);
+        });
+
+        const setSum = (id: string, val: number) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = val.toFixed(2);
+        };
+
+        setSum('sum-exento', sumExento);
+        setSum('sum-grabado', sumGrabado);
+        setSum('sum-itbis', sumItbis);
+        setSum('sum-valor', sumValor);
+        setSum('sum-monto-a', sumMontoA);
+        setSum('sum-propina', sumPropina);
+      }
+
+      // Acciones del formulario
+      document.getElementById('clear-fields-btn')?.addEventListener('click', () => form?.reset());
+
+      const copySingleBtn = document.getElementById('copy-single-btn');
+      copySingleBtn?.addEventListener('click', () => {
+        const tsv = rowToTSV(readFormRow());
+        navigator.clipboard.writeText(tsv);
+        copySingleBtn.textContent = '¡Fila copiada!';
+        setTimeout(() => {
+          copySingleBtn.textContent = 'Copiar esta fila';
+        }, 1600);
+      });
+
+      document.getElementById('add-to-list-btn')?.addEventListener('click', () => {
+        const row = readFormRow();
+        invoices.push(row);
+        saveInvoices();
+        renderTable();
+        form?.reset();
+      });
+
+      // Editar o eliminar desde la tabla
+      tableBody?.addEventListener('click', (e) => {
+        const target = e.target as HTMLElement;
+        const btn = target.closest('button');
+        if (!btn) return;
+
+        const id = btn.dataset.id;
+        const action = btn.dataset.action;
+        if (!id) return;
+
+        if (action === 'delete') {
+          invoices = invoices.filter((item) => item.id !== id);
+          saveInvoices();
+          renderTable();
+        } else if (action === 'edit') {
+          const found = invoices.find((item) => item.id === id);
+          if (!found) return;
+          if (fechaInput) fechaInput.value = found.fechaRaw;
+          if (rncInput) rncInput.value = found.rnc;
+          if (proveedorInput) proveedorInput.value = found.proveedor;
+          if (ncfInput) ncfInput.value = found.ncf;
+          if (exentoInput) exentoInput.value = found.exento;
+          if (grabadoInput) grabadoInput.value = found.grabado;
+          if (itbisInput) itbisInput.value = found.itbis;
+          if (valorInput) valorInput.value = found.valor;
+          if (montoAInput) montoAInput.value = found.montoA;
+          if (propinaInput) propinaInput.value = found.propina;
+          if (pagoSelect) pagoSelect.value = found.pago;
+
+          invoices = invoices.filter((item) => item.id !== id);
+          saveInvoices();
+          renderTable();
+          form?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      });
+
+      // Copiar tabla completa para Excel (filas separadas por salto de línea y columnas por tabulador)
+      const copyAllBtn = document.getElementById('copy-all-btn');
+      copyAllBtn?.addEventListener('click', () => {
+        if (invoices.length === 0) return;
+        const tsvBlock = invoices.map(rowToTSV).join('\n');
+        navigator.clipboard.writeText(tsvBlock);
+        copyAllBtn.textContent = `¡${invoices.length} fila(s) copiadas!`;
+        setTimeout(() => {
+          copyAllBtn.textContent = 'Copiar tabla completa para Excel';
+        }, 1800);
+      });
+
+      document.getElementById('clear-list-btn')?.addEventListener('click', () => {
+        if (invoices.length === 0) return;
+        invoices = [];
+        saveInvoices();
+        renderTable();
+      });
+
+      // Placeholder para la conexión con IA
+      extractAiBtn?.addEventListener('click', () => {
+        alert('Imagen lista. El siguiente paso es conectar este botón con la API de visión para rellenar estos 11 campos automáticamente.');
+      });
+
+      // Render inicial
+      renderTable();
+    </script>
+  </body>
+</html>
