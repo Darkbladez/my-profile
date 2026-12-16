@@ -22,3 +22,5 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+Add-Content -Path .gitignore -Value "`n.dev.vars"
