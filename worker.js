@@ -57,7 +57,7 @@ Reglas estrictas:
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            model: 'google/gemini-2.5-flash',
+            model: 'nvidia/nemotron-3.5-super-vl:free',
             response_format: { type: 'json_object' },
             temperature: 0.1,
             messages: [
