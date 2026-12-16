@@ -24,3 +24,7 @@ pnpm-debug.log*
 .idea/
 
 Add-Content -Path .gitignore -Value "`n.dev.vars"
+
+.dev.vars
+
+

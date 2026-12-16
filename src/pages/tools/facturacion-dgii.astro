@@ -881,9 +881,90 @@ import '../../styles/global.css';
         renderTable();
       });
 
-      // Placeholder para la conexión con IA
-      extractAiBtn?.addEventListener('click', () => {
-        alert('Imagen lista. El siguiente paso es conectar este botón con la API de visión para rellenar estos 11 campos automáticamente.');
+    // Comprime la imagen y aplica la rotación actual antes de enviarla a la IA
+      function prepareImageForAI(imgElement: HTMLImageElement, rotationDeg: number): string {
+        const maxSide = 1400;
+        const naturalW = imgElement.naturalWidth;
+        const naturalH = imgElement.naturalHeight;
+
+        const scale = Math.min(1, maxSide / Math.max(naturalW, naturalH));
+        const targetW = Math.round(naturalW * scale);
+        const targetH = Math.round(naturalH * scale);
+
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+
+        if (rotationDeg % 180 !== 0) {
+          canvas.width = targetH;
+          canvas.height = targetW;
+        } else {
+          canvas.width = targetW;
+          canvas.height = targetH;
+        }
+
+        if (ctx) {
+          ctx.translate(canvas.width / 2, canvas.height / 2);
+          ctx.rotate((rotationDeg * Math.PI) / 180);
+          ctx.drawImage(imgElement, -targetW / 2, -targetH / 2, targetW, targetH);
+        }
+
+        return canvas.toDataURL('image/jpeg', 0.85);
+      }
+
+      // Extracción real conectada a /api/extraer-factura
+      extractAiBtn?.addEventListener('click', async () => {
+        if (!previewImg || !previewImg.src || previewContainer?.classList.contains('hidden')) {
+          alert('Primero sube o pega la imagen de una factura.');
+          return;
+        }
+
+        const btn = extractAiBtn as HTMLButtonElement;
+        const originalText = btn.textContent || 'Extraer datos con IA →';
+        btn.disabled = true;
+        btn.textContent = 'Analizando factura...';
+        btn.classList.add('opacity-70', 'cursor-wait');
+
+        try {
+          const imageBase64 = prepareImageForAI(previewImg, currentRotation);
+
+          const response = await fetch('/api/extraer-factura', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ imageBase64 }),
+          });
+
+          const payload = await response.json();
+
+          if (!response.ok) {
+            throw new Error(payload.error || 'No se pudo extraer la información.');
+          }
+
+          const d = payload.data;
+
+          if (fechaInput && d.fecha) fechaInput.value = d.fecha;
+          if (rncInput) rncInput.value = String(d.rnc || '').replace(/[^0-9]/g, '');
+          if (proveedorInput) proveedorInput.value = String(d.proveedor || '').trim();
+          if (ncfInput) ncfInput.value = String(d.ncf || '').replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+          if (exentoInput) exentoInput.value = (Number(d.exento) || 0).toFixed(2);
+          if (grabadoInput) grabadoInput.value = (Number(d.grabado) || 0).toFixed(2);
+          if (itbisInput) itbisInput.value = (Number(d.itbis) || 0).toFixed(2);
+          if (propinaInput) propinaInput.value = (Number(d.propina) || 0).toFixed(2);
+
+          if (pagoSelect && d.pago) {
+            const exists = Array.from(pagoSelect.options).some((opt) => opt.value === d.pago);
+            if (exists) pagoSelect.value = d.pago;
+          }
+
+          // Recalcula automáticamente MONTO A y VALOR
+          recalculateTotals();
+          form?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } catch (error: any) {
+          alert(`Error al leer la factura: ${error.message}`);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = originalText;
+          btn.classList.remove('opacity-70', 'cursor-wait');
+        }
       });
 
       // Render inicial
